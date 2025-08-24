@@ -1,9 +1,7 @@
-from rest_framework import generics, permissions
+from rest_framework import generics
 from .models import Album
 from .serializers import AlbumSerializer
-
-class IsAuthenticatedOrReadOnly(permissions.IsAuthenticatedOrReadOnly):
-    pass
+from core.permissions import IsAuthenticatedOrReadOnly
 
 class AlbumListCreateAPIView(generics.ListCreateAPIView):
     queryset = Album.objects.all().order_by("-created_at")

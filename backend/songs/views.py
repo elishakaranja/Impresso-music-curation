@@ -1,11 +1,9 @@
 from django.shortcuts import render
-from rest_framework import generics, permissions
+from rest_framework import generics
 from django.db.models import Q
 from .models import Song
 from .serializers import SongSerializer
-
-class IsAuthenticatedOrReadOnly(permissions.IsAuthenticatedOrReadOnly):
-    pass
+from core.permissions import IsAuthenticatedOrReadOnly
 
 class SongListCreateAPIView(generics.ListCreateAPIView):
     serializer_class = SongSerializer
