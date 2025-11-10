@@ -16,17 +16,13 @@ The core pillars of the vision are:
 
 The application will be built on three key pillars:
 
-1.  **External Music API (Spotify):** This is our source of truth for all music metadata (album art, tracklists, song previews). We will fetch data on-demand and cache it in our database only when a user interacts with a specific album or song.
+1.  **External Music API (Spotify):** This is our source of truth for all music metadata (album art, tracklists, song previews). We will use the **Spotify OAuth2 Authentication Flow** to make personalized API calls on behalf of the user.
 2.  **Django Backend (The "Brain"):** Our API-first backend will manage all user-generated content and business logic. This includes:
     *   User accounts and authentication.
+    *   Securely storing user-specific Spotify API tokens.
     *   `JournalEntry`, `Comment`, `Like`, and `Collection` data models.
     *   The "follow" social graph.
-    *   Proxying search requests to the Spotify API.
-3.  **React Frontend (The "Beautiful Face"):** A modern, single-page application (SPA) responsible for delivering the entire user experience. This includes:
-    *   All UI/UX components.
-    *   Client-side state management.
-    *   Communicating with the Django backend API.
-    *   Generating the visual assets for social sharing.
+3.  **React Frontend (The "Beautiful Face"):** A modern, single-page application (SPA) responsible for delivering the entire user experience.
 
 ---
 
@@ -34,18 +30,19 @@ The application will be built on three key pillars:
 
 We will build this application iteratively in three main phases.
 
-### Phase 1: The Core Journaling Experience (MVP)
-*Goal: A user can find a real album, write a private journal about it, and see it in their library.*
-1.  **Spotify API Integration:**
-    *   Secure Spotify Developer API keys.
-    *   Create a backend proxy endpoint (`/api/search/`) to query the Spotify API for albums/songs.
-2.  **Backend Model Redesign:**
-    *   Update `Album` and `Song` models to store Spotify IDs and cache essential metadata.
-    *   Create a `JournalEntry` model with a generic foreign key to link to either an `Album` or a `Song`.
-3.  **Frontend Development:**
-    *   Implement a prominent search bar and visual results page.
-    *   Build the album/song detail page with a journal editor.
-    *   Create the private "My Library" page for a user's own entries (CRUD).
+### Phase 1: The Personalized "Spotify-First" Experience (MVP)
+*Goal: A user logs in, connects their Spotify account, and sees a personalized home page with their recently played music, ready for journaling.*
+1.  **Spotify Authentication Flow (OAuth2):**
+    *   Create a backend endpoint (`/api/spotify/login/`) that redirects the user to the Spotify consent screen.
+    *   Create the callback handler endpoint (`/api/spotify/callback/`) to receive the authorization code from Spotify.
+    *   Implement the logic to exchange the code for a user-specific `access_token` and `refresh_token`.
+    *   Create a new `SpotifyToken` model to securely store these tokens, linked to the `User` model.
+2.  **Personalized Home Page:**
+    *   Create a new authenticated backend endpoint (e.g., `/api/me/home/`).
+    *   This endpoint will use the logged-in user's stored Spotify token to fetch their "recently played" tracks and "top artists" from the Spotify API.
+3.  **Core Journaling Models:**
+    *   Define the `JournalEntry` model to store user writings.
+    *   Define `Album` and `Song` models that act as a cache for Spotify data, identified by a `spotify_id`. An album or song is only added to our database when a user first journals about it.
 
 ### Phase 2: The Social Layer
 *Goal: Make the platform a community by enabling public interaction.*
@@ -62,7 +59,7 @@ We will build this application iteratively in three main phases.
 ### Phase 3: Advanced Features & Polish
 *Goal: Add the unique "wow" features that define the product.*
 1.  **Social Sharing Image Generation:**
-    *   Implement a frontend mechanism (e.g., using a canvas library) to create a beautiful, shareable image of a journal entry.
+    *   Implement a frontend mechanism to create a beautiful, shareable image of a journal entry.
 2.  **Song Previews:**
     *   Integrate the 30-second song preview URLs from the Spotify API.
 3.  **Collections Feature:**

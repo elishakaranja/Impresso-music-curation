@@ -7,8 +7,11 @@ For more information on this file, see
 https://docs.djangoproject.com/en/4.2/topics/settings/
 
 For the full list of settings and their values, see
-https://docs.djangoproject.com/en/4.2/ref/settings/
 """
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from pathlib import Path
 
@@ -40,8 +43,6 @@ INSTALLED_APPS = [
     'rest_framework',
     'users',
     "corsheaders",
-    "songs",
-    "albums",
     "core",
 ]
 
@@ -99,8 +100,12 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'music_journal',
+        'USER': 'music_journal_user', # REPLACE WITH YOUR POSTGRES USERNAME
+        'PASSWORD': 'music242004', # REPLACE WITH YOUR POSTGRES PASSWORD
+        'HOST': 'localhost',
+        'PORT': '', # Default PostgreSQL port is 5432
     }
 }
 
@@ -145,3 +150,7 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Spotify API Credentials
+SPOTIFY_CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
+SPOTIFY_CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
