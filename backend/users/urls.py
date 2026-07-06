@@ -1,8 +1,8 @@
 from django.urls import path
-from .views import signup, protected
+
+from .views import me, signup
 
 urlpatterns = [
-    # path("ping/", ping),
     path("signup/", signup),
-    path("protected/", protected),
+    path("me/", me),
 ]
