@@ -1,12 +1,23 @@
-# React + Vite
+# Impresso — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React face of Impresso. See the repository root `README.md` for full setup;
+the short version:
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Open **http://127.0.0.1:5173** (loopback IP, not `localhost` — the Spotify
+redirect depends on it). The backend is expected at `http://127.0.0.1:8000`;
+override with `VITE_API_URL` in a `.env` file if needed.
 
-## Expanding the ESLint configuration
+## Map
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/pages/` — one file per screen. `RoomPage` is the heart: composer + timeline.
+- `src/components/` — shared pieces. `PublicMomentCard` renders an opened moment
+  identically everywhere it appears; `PrivacyControl` owns the three-state privacy UX.
+- `src/lib/` — `palette.js` (album-art accent extraction), `shareCard.js`
+  (canvas share images), `utils.js` (prompts, dates, drafts), `useKeepsakes.js`.
+- `src/api.js` — the only axios instance: auth header + silent token refresh.
+- `src/index.css` — the whole design system. Dark, serif, art-forward.

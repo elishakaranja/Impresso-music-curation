@@ -12,8 +12,47 @@ import SpotifyConnect from "../components/SpotifyConnect";
 import { greeting, stashSubject } from "../lib/utils";
 import { resetAccent } from "../lib/palette";
 
+/**
+ * One gentle, dismissible memory nudge — pointed at a feeling, never an
+ * audience. Dismissing it teaches it to stay quiet for that song.
+ */
+function HeavyRotationNudge({ tracks, onEnter }) {
+  const candidate = (tracks || [])
+    .filter((t) => (t.play_count || 1) >= 3)
+    .sort((a, b) => (b.play_count || 0) - (a.play_count || 0))[0];
+  const [dismissed, setDismissed] = useState(() =>
+    candidate ? sessionStorage.getItem(`impresso.nudge.${candidate.spotify_id}`) : null
+  );
+
+  if (!candidate || dismissed) return null;
+
+  const dismiss = () => {
+    sessionStorage.setItem(`impresso.nudge.${candidate.spotify_id}`, "1");
+    setDismissed("1");
+  };
+
+  return (
+    <div className="card section" style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+      <Cover src={candidate.album?.cover_art_url} alt="" style={{ width: 56, height: 56, borderRadius: 10 }} />
+      <div style={{ flex: 1, minWidth: 200 }}>
+        <p style={{ margin: 0, fontFamily: "var(--serif)", fontSize: "1.05rem" }}>
+          you've played <em>{candidate.name}</em> {candidate.play_count} times lately.
+        </p>
+        <p className="muted" style={{ margin: "4px 0 0", fontSize: "0.85rem" }}>
+          anything you want to remember about it?
+        </p>
+      </div>
+      <div style={{ display: "flex", gap: 12 }}>
+        <button className="btn-ghost" onClick={() => onEnter(candidate)}>the room is open</button>
+        <button className="btn-quiet" onClick={dismiss} aria-label="Dismiss">not now</button>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [data, setData] = useState(null);
+  const [rooms, setRooms] = useState([]);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -23,11 +62,15 @@ export default function Home() {
       .get("me/home/")
       .then((res) => setData(res.data))
       .catch(() => setError("We couldn't load your home just now — but your journal is safe."));
+    api
+      .get("rooms/")
+      .then((res) => setRooms((res.data.results ?? res.data).slice(0, 8)))
+      .catch(() => {});
   }, []);
 
-  const write = (track) => {
+  const enterRoom = (track) => {
     stashSubject({ ...track, kind: "song" });
-    navigate("/write");
+    navigate("/room");
   };
 
   if (error) {
@@ -64,21 +107,46 @@ export default function Home() {
 
       <SearchBar />
 
+      <HeavyRotationNudge tracks={data.recently_played} onEnter={enterRoom} />
+
       {!data.spotify_connected && (
         <div className="section">
           <SpotifyConnect />
         </div>
       )}
 
+      {rooms.length > 0 && (
+        <section className="section">
+          <div className="section-head">
+            <h2 style={{ fontSize: "1.3rem" }}>pick up where you left off</h2>
+          </div>
+          <div className="rail">
+            {rooms.map((room) => {
+              const music = room.song || room.album;
+              const cover = room.song?.album?.cover_art_url || room.album?.cover_art_url;
+              return (
+                <Link key={room.id} to={`/room/${room.id}`} className="track-card">
+                  <Cover src={cover} alt="" />
+                  <div className="t-name">{room.title || music?.name}</div>
+                  <div className="t-artist">
+                    {room.moment_count} {room.moment_count === 1 ? "moment" : "moments"}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {data.recently_played.length > 0 && (
         <section className="section">
           <div className="section-head">
             <h2 style={{ fontSize: "1.3rem" }}>recently played</h2>
-            <span className="faint" style={{ fontSize: "0.8rem" }}>tap one to write about it</span>
+            <span className="faint" style={{ fontSize: "0.8rem" }}>tap one to step into its room</span>
           </div>
           <div className="rail">
             {data.recently_played.map((track) => (
-              <button key={track.spotify_id} className="track-card" onClick={() => write(track)}>
+              <button key={track.spotify_id} className="track-card" onClick={() => enterRoom(track)}>
                 <Cover src={track.album?.cover_art_url} alt={`${track.album?.name} cover`} />
                 <div className="t-name">{track.name}</div>
                 <div className="t-artist">{track.artist}</div>

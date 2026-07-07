@@ -153,6 +153,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Voice notes and other user uploads.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 # ---------------------------------------------------------------------------
 # Spotify
 # ---------------------------------------------------------------------------

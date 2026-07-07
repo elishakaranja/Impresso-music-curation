@@ -34,7 +34,7 @@ export default function ArtistPage() {
 
   const writeSong = (track) => {
     stashSubject({ ...track, kind: "song" });
-    navigate("/write");
+    navigate("/room");
   };
 
   if (error) {

@@ -50,7 +50,9 @@ Open **http://127.0.0.1:5173** (use `127.0.0.1`, not `localhost`, so the Spotify
 | `POST /api/users/signup/` | Create an account; returns JWTs immediately |
 | `POST /api/token/`, `/api/token/refresh/` | Sign in / refresh |
 | `GET /api/me/home/` | Username, Spotify status, recently played, top artists, entry count — degrades gracefully if Spotify is missing |
-| `GET/POST/PATCH/DELETE /api/entries/` | Your journal (always scoped to you). Create with `song_data` or `album_data` objects; Spotify metadata is cached server-side |
+| `GET/POST/PATCH/DELETE /api/entries/` | Your moments (always scoped to you). Create with `song_data` or `album_data` objects; each moment is filed into its room automatically |
+| `POST /api/rooms/enter/` | Step into your room with a record (created on first visit); returns the room with its dated timeline |
+| `GET /api/rooms/` · `PATCH /api/rooms/<id>/` | Your rooms by recent activity · rename a room |
 | `GET /api/music/<album\|song>/<spotify_id>/entries/` | Entries people have opened for a record (anonymous ones carry no author) |
 | `GET /api/spotify/login/ → POST callback/` | OAuth with signed `state` (CSRF-protected) |
 | `GET /api/spotify/search/?q=` | Artists, tracks, and albums; uses the user token or falls back to an app token |
@@ -58,7 +60,12 @@ Open **http://127.0.0.1:5173** (use `127.0.0.1`, not `localhost`, so the Spotify
 | `GET /api/spotify/album/<id>/` | Album with tracklist |
 | `POST /api/ai/track-insights/` | AI liner notes for a song/album (needs `ANTHROPIC_API_KEY`; cached server-side) |
 | `GET/PATCH /api/users/me/` | Profile incl. `default_privacy` — chosen once at first save, changeable any time |
+| `GET/POST /api/keepsakes/` · `DELETE /api/keepsakes/<entry_id>/` | "Stayed with me" — private bookmarks of others' opened moments |
+| `GET /api/u/<username>/entries/` | A person's open door (named-public moments only) |
+| `GET /api/me/export/` | Your whole journal as one markdown download |
 | `DELETE /api/spotify/disconnect/` | Forget Spotify tokens |
+
+Moments can carry a **voice note**: POST `/api/entries/` as multipart with an `audio` file (≤ ~3 min) and `song_data`/`album_data` as a JSON string. Voice notes play inline everywhere the moment appears, including public walls. Media is stored under `backend/media/` in development.
 
 Privacy is a three-state field on every entry — `private` (default), `anonymous`, `public` — and changing it is always allowed, in both directions.
 

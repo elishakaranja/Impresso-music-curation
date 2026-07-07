@@ -1,62 +1,72 @@
-/** Your library — every entry, kept like Polaroids in a drawer. */
+/** Your rooms — ongoing conversations with records, most recently visited first. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api";
 import Cover from "../components/Cover";
 import NavBar from "../components/NavBar";
-import { formatDate } from "../lib/utils";
+import { timeAgo } from "../lib/utils";
 import { resetAccent } from "../lib/palette";
 
-const BADGES = {
-  private: "● only you",
-  anonymous: "◐ open, unnamed",
-  public: "○ open",
-};
-
 export default function Library() {
-  const [entries, setEntries] = useState(null);
+  const [rooms, setRooms] = useState(null);
 
   useEffect(() => {
     resetAccent();
-    api.get("entries/").then((res) => setEntries(res.data.results ?? res.data)).catch(() => setEntries([]));
+    api
+      .get("rooms/")
+      .then((res) => setRooms(res.data.results ?? res.data))
+      .catch(() => setRooms([]));
   }, []);
 
   return (
     <div className="page">
       <NavBar />
       <header style={{ marginBottom: 36 }}>
-        <h1 style={{ fontSize: "2.2rem" }}>your library</h1>
-        <p className="muted" style={{ marginTop: 8 }}>everything you've kept. yours first, always.</p>
+        <h1 style={{ fontSize: "2.2rem" }}>your rooms</h1>
+        <p className="muted" style={{ marginTop: 8 }}>
+          every record you've spent time with keeps a room here. step back in any time.
+        </p>
       </header>
 
-      {entries === null && <div className="spinner" />}
+      {rooms === null && <div className="spinner" />}
 
-      {entries?.length === 0 && (
+      {rooms?.length === 0 && (
         <div className="card" style={{ textAlign: "center", padding: 48 }}>
-          <p style={{ fontFamily: "var(--serif)", fontSize: "1.2rem", margin: 0 }}>nothing kept yet</p>
+          <p style={{ fontFamily: "var(--serif)", fontSize: "1.2rem", margin: 0 }}>no rooms yet</p>
           <p className="muted" style={{ marginTop: 8 }}>
-            find something on <Link to="/home" style={{ textDecoration: "underline" }}>home</Link> and write your first entry.
+            tap any song on <Link to="/home" style={{ textDecoration: "underline" }}>home</Link> to step into your first one.
           </p>
         </div>
       )}
 
       <div style={{ display: "grid", gap: 16 }}>
-        {entries?.map((entry) => {
-          const music = entry.song || entry.album;
-          const cover = entry.song?.album?.cover_art_url || entry.album?.cover_art_url;
+        {rooms?.map((room) => {
+          const music = room.song || room.album;
+          const cover = room.song?.album?.cover_art_url || room.album?.cover_art_url;
           return (
-            <Link key={entry.id} to={`/entry/${entry.id}`} className="entry-card">
+            <Link key={room.id} to={`/room/${room.id}`} className="entry-card">
               <Cover src={cover} alt="" />
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", gap: 14, alignItems: "baseline", flexWrap: "wrap" }}>
-                  <span style={{ fontWeight: 600, fontSize: "0.95rem" }}>{music?.name}</span>
-                  <span className="faint" style={{ fontSize: "0.8rem" }}>{music?.artist}</span>
+                  <span style={{ fontWeight: 600, fontSize: "0.95rem" }}>
+                    {room.title || music?.name}
+                  </span>
+                  <span className="faint" style={{ fontSize: "0.8rem" }}>
+                    {room.title ? `${music?.name} · ` : ""}{music?.artist}
+                  </span>
                 </div>
-                <p className="e-excerpt" style={{ margin: "8px 0" }}>{entry.content}</p>
+                {room.last_words && (
+                  <p className="e-excerpt" style={{ margin: "8px 0" }}>{room.last_words}</p>
+                )}
                 <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-                  <span className="faint" style={{ fontSize: "0.75rem" }}>{formatDate(entry.created_at)}</span>
-                  {entry.mood && <span className="faint" style={{ fontSize: "0.75rem" }}>{entry.mood}</span>}
-                  <span className="privacy-badge">{BADGES[entry.privacy]}</span>
+                  <span className="faint" style={{ fontSize: "0.75rem" }}>
+                    {room.moment_count} {room.moment_count === 1 ? "moment" : "moments"}
+                  </span>
+                  {room.last_moment_at && (
+                    <span className="faint" style={{ fontSize: "0.75rem" }}>
+                      last written {timeAgo(room.last_moment_at)}
+                    </span>
+                  )}
                 </div>
               </div>
             </Link>

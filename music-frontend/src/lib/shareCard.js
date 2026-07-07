@@ -59,8 +59,21 @@ export async function downloadShareCard(entry) {
   // The words.
   ctx.fillStyle = "#efe9df";
   ctx.font = "300 38px Fraunces, Georgia, serif";
-  const excerpt = entry.content.length > 420 ? `${entry.content.slice(0, 420).trimEnd()}…` : entry.content;
+  const words = entry.content || "a voice note lives here";
+  const excerpt = words.length > 420 ? `${words.slice(0, 420).trimEnd()}…` : words;
   wrapText(ctx, `“${excerpt}”`, W / 2, artY + artSize + 230, W - 220, 58, 7);
+
+  // The date — a Polaroid gets a caption.
+  if (entry.created_at) {
+    ctx.fillStyle = "rgba(239,233,223,0.45)";
+    ctx.font = "24px Inter, sans-serif";
+    const date = new Date(entry.created_at).toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    ctx.fillText(date, W / 2, H - 130);
+  }
 
   // Quiet footer.
   ctx.fillStyle = "rgba(239,233,223,0.35)";

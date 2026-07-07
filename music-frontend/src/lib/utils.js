@@ -16,6 +16,30 @@ export function formatDate(iso) {
   });
 }
 
+/** Small-hours timestamp ("1:43 am") for moments written between midnight and 5am. */
+export function lateHour(iso) {
+  const date = new Date(iso);
+  if (date.getHours() >= 5) return "";
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).toLowerCase();
+}
+
+export function timeAgo(iso) {
+  if (!iso) return "";
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
+  if (days < 30) return `${Math.round(days / 7)} weeks ago`;
+  if (days < 365) return `${Math.round(days / 30)} months ago`;
+  return days < 548 ? "a year ago" : `${Math.round(days / 365)} years ago`;
+}
+
+/** Whole months between two ISO dates (order-insensitive). */
+export function monthsBetween(a, b) {
+  const ms = Math.abs(new Date(a).getTime() - new Date(b).getTime());
+  return Math.floor(ms / (30 * 86400000));
+}
+
 export function formatDuration(ms) {
   if (!ms) return "";
   const total = Math.round(ms / 1000);

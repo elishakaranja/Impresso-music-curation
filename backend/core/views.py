@@ -1,5 +1,6 @@
-from django.db.models import Q
-from rest_framework import status, viewsets
+from django.db.models import Count, Q
+from django.http import HttpResponse
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -7,8 +8,15 @@ from rest_framework.response import Response
 from spotify import services as spotify
 
 from . import ai
-from .models import JournalEntry
-from .serializers import JournalEntrySerializer, PublicEntrySerializer
+from .models import JournalEntry, Keepsake, Room
+from .music_cache import cache_album, cache_song
+from .serializers import (
+    JournalEntrySerializer,
+    KeepsakeSerializer,
+    PublicEntrySerializer,
+    RoomDetailSerializer,
+    RoomSerializer,
+)
 
 
 class JournalEntryViewSet(viewsets.ModelViewSet):
@@ -37,6 +45,58 @@ class JournalEntryViewSet(viewsets.ModelViewSet):
         return queryset
 
 
+class RoomViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """
+    Your rooms — one per record, ordered by most recently visited.
+    List for the library, retrieve for the room itself (with its timeline),
+    PATCH to rename. Rooms are never created here directly: they appear
+    when you enter one (`enter_room`) or keep a moment.
+    """
+
+    def get_serializer_class(self):
+        return RoomDetailSerializer if self.action == "retrieve" else RoomSerializer
+
+    def get_queryset(self):
+        return (
+            Room.objects.filter(user=self.request.user)
+            .select_related("song", "album", "song__album")
+            .annotate(moment_count=Count("moments"))
+        )
+
+
+@api_view(["POST"])
+def enter_room(request):
+    """
+    Step into your room with a song or album, creating it on first visit.
+    Body: {kind: "song"|"album", song_data|album_data: {spotify metadata}}
+    Returns the room with its full timeline.
+    """
+    kind = "album" if request.data.get("kind") == "album" else "song"
+    song = album = None
+    if kind == "song":
+        song = cache_song(request.data.get("song_data"))
+    else:
+        album = cache_album(request.data.get("album_data"))
+
+    if song is None and album is None:
+        return Response(
+            {"error": "song_data or album_data with a spotify_id is required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if song is not None:
+        room, _ = Room.objects.get_or_create(user=request.user, song=song)
+    else:
+        room, _ = Room.objects.get_or_create(user=request.user, album=album)
+
+    return Response(RoomDetailSerializer(room, context={"request": request}).data)
+
+
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_entries(request, kind, spotify_id):
@@ -58,11 +118,104 @@ def public_entries(request, kind, spotify_id):
     else:
         queryset = queryset.filter(song__spotify_id=spotify_id)
 
-    return Response(PublicEntrySerializer(queryset[:50], many=True).data)
+    return Response(
+        PublicEntrySerializer(queryset[:50], many=True, context={"request": request}).data
+    )
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def user_open_entries(request, username):
+    """A person's open door: only the moments they chose to share with their name."""
+    queryset = (
+        JournalEntry.objects.filter(
+            user__username=username, privacy=JournalEntry.Privacy.PUBLIC
+        ).select_related("song", "album", "song__album", "user")
+    )
+    return Response(
+        PublicEntrySerializer(queryset[:100], many=True, context={"request": request}).data
+    )
+
+
+@api_view(["GET", "POST"])
+def keepsakes(request):
+    """
+    "This stayed with me" — your private shelf of others' opened moments.
+    Un-shared entries quietly disappear from shelves: privacy always wins.
+    """
+    if request.method == "POST":
+        entry = (
+            JournalEntry.objects.exclude(privacy=JournalEntry.Privacy.PRIVATE)
+            .exclude(user=request.user)
+            .filter(id=request.data.get("entry"))
+            .first()
+        )
+        if entry is None:
+            return Response(
+                {"error": "That moment can't be kept."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        Keepsake.objects.get_or_create(user=request.user, entry=entry)
+        return Response({"kept": True}, status=status.HTTP_201_CREATED)
+
+    queryset = (
+        Keepsake.objects.filter(user=request.user)
+        .exclude(entry__privacy=JournalEntry.Privacy.PRIVATE)
+        .select_related("entry", "entry__song", "entry__album", "entry__song__album", "entry__user")
+    )
+    return Response(
+        KeepsakeSerializer(queryset, many=True, context={"request": request}).data
+    )
+
+
+@api_view(["DELETE"])
+def keepsake_release(request, entry_id):
+    """Let a kept moment go. Quiet, like everything else here."""
+    Keepsake.objects.filter(user=request.user, entry_id=entry_id).delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(["GET"])
+def export_journal(request):
+    """
+    Your whole journal as one markdown file. Your words are never hostage.
+    """
+    rooms = (
+        Room.objects.filter(user=request.user)
+        .select_related("song", "album", "song__album")
+        .prefetch_related("moments")
+        .order_by("created_at")
+    )
+    lines = [f"# {request.user.username}'s music journal", ""]
+    for room in rooms:
+        music = room.music
+        if music is None:
+            continue
+        title = room.title or music.name
+        lines.append(f"## {title}")
+        subtitle = f"*{music.name} — {music.artist}*" if room.title else f"*{music.artist}*"
+        lines.append(subtitle)
+        lines.append("")
+        for moment in room.moments.order_by("created_at"):
+            meta = moment.created_at.strftime("%d %B %Y")
+            if moment.mood:
+                meta += f" · {moment.mood}"
+            lines.append(f"**{meta}**")
+            lines.append("")
+            lines.append(moment.content or "*(a voice note)*")
+            lines.append("")
+    response = HttpResponse("\n".join(lines), content_type="text/markdown; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="impresso-journal.md"'
+    return response
 
 
 def _slim_recent(items: list) -> list:
-    """Recently-played, de-duplicated by track, trimmed to what the UI needs."""
+    """Recently-played, de-duplicated by track (keeping play counts), trimmed for the UI."""
+    counts = {}
+    for item in items:
+        track_id = (item.get("track") or {}).get("id")
+        if track_id:
+            counts[track_id] = counts.get(track_id, 0) + 1
+
     seen, tracks = set(), []
     for item in items:
         track = item.get("track") or {}
@@ -79,6 +232,7 @@ def _slim_recent(items: list) -> list:
                 "preview_url": track.get("preview_url"),
                 "duration_ms": track.get("duration_ms"),
                 "played_at": item.get("played_at"),
+                "play_count": counts.get(track["id"], 1),
                 "album": {
                     "spotify_id": album.get("id"),
                     "name": album.get("name"),

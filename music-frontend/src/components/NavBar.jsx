@@ -1,8 +1,6 @@
 import { NavLink, Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 
 export default function NavBar() {
-  const { logout } = useAuth();
   return (
     <nav className="nav">
       <Link to="/home" className="wordmark">impresso</Link>
@@ -11,11 +9,17 @@ export default function NavBar() {
           today
         </NavLink>
         <NavLink to="/library" className={({ isActive }) => (isActive ? "active" : "")}>
-          your library
+          your rooms
         </NavLink>
-        <button className="btn-quiet" onClick={logout} style={{ fontSize: "0.9rem" }}>
-          sign out
-        </button>
+        <NavLink to="/timeline" className={({ isActive }) => (isActive ? "active" : "")}>
+          timeline
+        </NavLink>
+        <NavLink to="/stayed" className={({ isActive }) => (isActive ? "active" : "")}>
+          stayed
+        </NavLink>
+        <NavLink to="/settings" className={({ isActive }) => (isActive ? "active" : "")} aria-label="Settings" title="settings">
+          ⚙
+        </NavLink>
       </div>
     </nav>
   );

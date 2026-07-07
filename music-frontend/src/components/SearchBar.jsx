@@ -45,10 +45,10 @@ export default function SearchBar() {
     setQuery("");
   };
 
-  const write = (subject, kind) => {
+  const enterRoom = (subject, kind) => {
     stashSubject({ ...subject, kind });
     done();
-    navigate("/write");
+    navigate("/room");
   };
 
   const openArtist = (artist) => {
@@ -82,12 +82,15 @@ export default function SearchBar() {
             </button>
           ))}
           {results.tracks?.map((track) => (
-            <button key={track.spotify_id} className="search-item" onClick={() => write(track, "song")}>
+            <button key={track.spotify_id} className="search-item" onClick={() => enterRoom(track, "song")}>
               <Cover src={track.album?.cover_art_url} />
               <span>
                 <span className="s-name">{track.name}</span>
                 <br />
-                <span className="s-sub">{track.artist} · song</span>
+                <span className="s-sub">
+                  {track.artist} · song
+                  {track.has_room && <span className="room-badge"> · ● your room</span>}
+                </span>
               </span>
             </button>
           ))}
@@ -97,7 +100,10 @@ export default function SearchBar() {
               <span>
                 <span className="s-name">{album.name}</span>
                 <br />
-                <span className="s-sub">{album.artist} · album</span>
+                <span className="s-sub">
+                  {album.artist} · album
+                  {album.has_room && <span className="room-badge"> · ● your room</span>}
+                </span>
               </span>
             </button>
           ))}

@@ -4,22 +4,31 @@ import { useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import Cover from "../components/Cover";
 import NavBar from "../components/NavBar";
+import PublicMomentCard from "../components/PublicMomentCard";
 import SongInsights from "../components/SongInsights";
 import { applyAccent, extractAccent, resetAccent } from "../lib/palette";
+import { useKeepsakes } from "../lib/useKeepsakes";
 import { formatDuration, stashSubject } from "../lib/utils";
 
 export default function AlbumPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [album, setAlbum] = useState(null);
+  const [wall, setWall] = useState([]);
   const [error, setError] = useState("");
+  const { keptIds, toggleKeep } = useKeepsakes();
 
   useEffect(() => {
     setAlbum(null);
+    setWall([]);
     api
       .get(`spotify/album/${id}/`)
       .then((res) => setAlbum(res.data))
       .catch(() => setError("Couldn't load this record just now."));
+    api
+      .get(`music/album/${id}/entries/`)
+      .then((res) => setWall(res.data))
+      .catch(() => {});
   }, [id]);
 
   const coverUrl = album?.cover_art_url;
@@ -42,7 +51,7 @@ export default function AlbumPage() {
       cover_art_url: album.cover_art_url,
       release_date: album.release_date,
     });
-    navigate("/write");
+    navigate("/room");
   };
 
   const writeTrack = (track) => {
@@ -61,7 +70,7 @@ export default function AlbumPage() {
         release_date: album.release_date,
       },
     });
-    navigate("/write");
+    navigate("/room");
   };
 
   if (error) {
@@ -97,7 +106,7 @@ export default function AlbumPage() {
             {album.release_date ? ` · ${album.release_date.slice(0, 4)}` : ""}
           </p>
           <button className="btn" style={{ marginTop: 22 }} onClick={writeAlbum}>
-            write about this album
+            step into this album's room
           </button>
           <div>
             <SongInsights kind="album" name={album.name} artist={album.artist} />
@@ -122,6 +131,25 @@ export default function AlbumPage() {
               </button>
             ))}
           </div>
+
+          {wall.length > 0 && (
+            <section className="section">
+              <div className="section-head">
+                <h2 style={{ fontSize: "1.2rem" }}>what people felt here</h2>
+                <span className="faint" style={{ fontSize: "0.8rem" }}>moments others chose to open</span>
+              </div>
+              <div className="timeline">
+                {wall.map((entry) => (
+                  <PublicMomentCard
+                    key={entry.id}
+                    entry={entry}
+                    kept={keptIds.has(entry.id)}
+                    onToggleKeep={toggleKeep}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

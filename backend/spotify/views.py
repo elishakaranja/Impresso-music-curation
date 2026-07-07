@@ -162,6 +162,27 @@ def search(request):
     artists = [_slim_artist(a) for a in (data.get("artists") or {}).get("items", []) if a]
     tracks = [_slim_track(t) for t in (data.get("tracks") or {}).get("items", []) if t]
     albums = [_slim_album(a) for a in (data.get("albums") or {}).get("items", []) if a]
+
+    # Continuity made visible: mark results the user already has a room with.
+    from core.models import Room
+
+    song_rooms = set(
+        Room.objects.filter(
+            user=request.user,
+            song__spotify_id__in=[t["spotify_id"] for t in tracks],
+        ).values_list("song__spotify_id", flat=True)
+    )
+    album_rooms = set(
+        Room.objects.filter(
+            user=request.user,
+            album__spotify_id__in=[a["spotify_id"] for a in albums],
+        ).values_list("album__spotify_id", flat=True)
+    )
+    for track in tracks:
+        track["has_room"] = track["spotify_id"] in song_rooms
+    for album in albums:
+        album["has_room"] = album["spotify_id"] in album_rooms
+
     return Response({"artists": artists, "tracks": tracks, "albums": albums})
 
 

@@ -674,6 +674,107 @@ input::placeholder { color: var(--faint); }
   box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
 }
 
+/* ---------- rooms & timeline ---------- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.moment-card {
+  display: block;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-solid);
+  transition: border-color 0.3s, transform 0.3s var(--ease);
+}
+.moment-card:hover {
+  border-color: rgba(239, 233, 223, 0.22);
+  transform: translateY(-2px);
+}
+.moment-meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.75rem;
+  color: var(--faint);
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.moment-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.moment-music {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.moment-music img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.gap-sep {
+  text-align: center;
+  color: var(--faint);
+  font-size: 0.78rem;
+  font-style: italic;
+  font-family: var(--serif);
+  letter-spacing: 0.08em;
+  padding: 6px 0;
+}
+
+.rename-input {
+  margin-top: 26px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+}
+
+.room-badge {
+  color: var(--accent);
+}
+
+/* ---------- voice ---------- */
+
+.voice-player {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: 40px;
+  margin: 6px 0 10px;
+  border-radius: 999px;
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.4);
+}
+
+.voice-attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.recording-pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
 /* ---------- AI insights ---------- */
 
 .insights {

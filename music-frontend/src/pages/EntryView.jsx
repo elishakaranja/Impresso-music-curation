@@ -118,6 +118,13 @@ export default function EntryView() {
             {formatDate(entry.created_at)}
             {entry.mood ? ` · ${entry.mood}` : ""}
           </p>
+          {entry.room && (
+            <p style={{ marginTop: 10 }}>
+              <Link to={`/room/${entry.room}`} className="muted" style={{ fontSize: "0.85rem", textDecoration: "underline" }}>
+                ← back to this room
+              </Link>
+            </p>
+          )}
           <button className="btn-ghost" style={{ marginTop: 20 }} onClick={share}>
             save as image
           </button>
@@ -130,7 +137,12 @@ export default function EntryView() {
         </div>
 
         <div>
-          <p className="entry-body">{entry.content}</p>
+          {entry.audio && <audio controls src={entry.audio} className="voice-player" style={{ marginBottom: 18 }} />}
+          {entry.content ? (
+            <p className="entry-body">{entry.content}</p>
+          ) : (
+            <p className="muted" style={{ fontStyle: "italic" }}>a voice note — press play.</p>
+          )}
 
           <div className="section" style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <span className="eyebrow">who can see this</span>
