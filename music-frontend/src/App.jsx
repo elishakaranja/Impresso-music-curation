@@ -9,6 +9,7 @@ import Library from "./pages/Library";
 import EntryView from "./pages/EntryView";
 import ArtistPage from "./pages/ArtistPage";
 import AlbumPage from "./pages/AlbumPage";
+import Garden from "./pages/Garden";
 import Stayed from "./pages/Stayed";
 import PublicProfile from "./pages/PublicProfile";
 import Settings from "./pages/Settings";
@@ -32,6 +33,7 @@ function AppRoutes() {
       <Route path="/entry/:id" element={<RequireAuth><EntryView /></RequireAuth>} />
       <Route path="/artist/:id" element={<RequireAuth><ArtistPage /></RequireAuth>} />
       <Route path="/album/:id" element={<RequireAuth><AlbumPage /></RequireAuth>} />
+      <Route path="/garden" element={<RequireAuth><Garden /></RequireAuth>} />
       <Route path="/stayed" element={<RequireAuth><Stayed /></RequireAuth>} />
       <Route path="/u/:username" element={<RequireAuth><PublicProfile /></RequireAuth>} />
       <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />

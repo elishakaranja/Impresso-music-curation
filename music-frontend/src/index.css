@@ -775,6 +775,63 @@ input::placeholder { color: var(--faint); }
   50% { opacity: 0.55; }
 }
 
+/* ---------- the garden ---------- */
+
+.garden-svg {
+  width: 100%;
+  height: auto;
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(#0b0a09, #12100d 70%, #1b1713);
+  display: block;
+}
+
+.flower {
+  cursor: pointer;
+  animation-name: sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  transition: filter 0.3s;
+}
+.flower:hover {
+  filter: brightness(1.25) drop-shadow(0 0 6px rgba(239, 233, 223, 0.25));
+}
+@keyframes sway {
+  from { transform: rotate(-1.3deg); }
+  to { transform: rotate(1.3deg); }
+}
+
+.garden-month {
+  fill: var(--faint);
+  font-family: var(--sans);
+  font-size: 11px;
+  text-anchor: middle;
+  letter-spacing: 0.08em;
+}
+
+.garden-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  justify-content: center;
+}
+.garden-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  color: var(--faint);
+}
+.garden-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
 /* ---------- AI insights ---------- */
 
 .insights {

@@ -38,7 +38,12 @@ export default function Timeline() {
     <div className="page" style={{ maxWidth: 720 }}>
       <NavBar />
       <header style={{ marginBottom: 36 }}>
-        <h1 style={{ fontSize: "2.2rem" }}>your timeline</h1>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, flexWrap: "wrap" }}>
+          <h1 style={{ fontSize: "2.2rem" }}>your timeline</h1>
+          <Link to="/garden" className="muted" style={{ fontSize: "0.88rem" }}>
+            🌱 see it as a garden
+          </Link>
+        </div>
         <p className="muted" style={{ marginTop: 8 }}>everything you've felt, in order. just for you.</p>
       </header>
 

@@ -15,6 +15,8 @@ override with `VITE_API_URL` in a `.env` file if needed.
 ## Map
 
 - `src/pages/` — one file per screen. `RoomPage` is the heart: composer + timeline.
+  `Garden` is the treat: your whole journal as a generative flowerbed (via `/garden`,
+  linked from the timeline).
 - `src/components/` — shared pieces. `PublicMomentCard` renders an opened moment
   identically everywhere it appears; `PrivacyControl` owns the three-state privacy UX.
 - `src/lib/` — `palette.js` (album-art accent extraction), `shareCard.js`
